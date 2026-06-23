@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADXA Architecture — Studio Arkitekture</title>
+<meta name="description" content="ADXA Architecture është një studio arkitekture e bazuar në Tiranë, e fokusuar në dizajn rezidencial, komercial dhe planifikim urban.">
+<meta property="og:title" content="ADXA Architecture">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<style>/* =========================================================
+   ADXA ARCHITECTURE — Design tokens
+   Palette: warm paper + ink + burnt terracotta accent
+   Type: Archivo (display) / IBM Plex Sans (body) / IBM Plex Mono (utility)
+   ========================================================= */
+
+:root{
+  --paper:      #EDEAE2;
+  --paper-2:    #F6F4EE;
+  --ink:        #1B1B19;
+  --ink-soft:   #5C5A4E;
+  --accent:     #C94A2E;
+  --white:      #FFFFFF;
+  --line:       rgba(27,27,25,0.12);
+  --line-strong:rgba(27,27,25,0.22);
+
+  --font-display: 'Archivo', sans-serif;
+  --font-body:    'IBM Plex Sans', sans-serif;
+  --font-mono:    'IBM Plex Mono', monospace;
+
+  --container: 1280px;
+  --pad: clamp(20px, 4vw, 64px);
+
+  --ease: cubic-bezier(.16,.84,.44,1);
+}
+
+@media (prefers-color-scheme: dark){
+  /* Intentionally not auto-switching to dark mode: brand identity is
+     paper-and-ink. Kept as a single source of truth instead. */
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+input,textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
+
+::selection{ background:var(--accent); color:var(--white); }
+
+:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+/* subtle paper grain overlay -------------------------------------- */
+.grain{
+  position:fixed; inset:0; z-index:9999; pointer-events:none;
+  opacity:0.035; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.site-header{
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px var(--pad);
+  background:linear-gradient(to bottom, rgba(237,234,226,0.92), rgba(237,234,226,0));
+  backdrop-filter:blur(6px);
+}
+
+.logo{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:1.3rem;
+  letter-spacing:0.02em;
+  z-index:1001;
+}
+
+.main-nav{
+  display:flex;
+  gap:36px;
+}
+.main-nav a{
+  position:relative;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  transition:color .25s var(--ease);
+}
+.main-nav a::before{
+  content:attr(data-label);
+  margin-right:6px;
+  color:var(--accent);
+  opacity:0.7;
+}
+.main-nav a:hover{ color:var(--ink); }
+
+.header-cta{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  padding:10px 20px;
+  border:1px solid var(--ink);
+  border-radius:999px;
+  transition:background .25s var(--ease), color .25s var(--ease);
+}
+.header-cta:hover{ background:var(--ink); color:var(--paper); }
+
+.nav-toggle{
+  display:none;
+  width:32px; height:22px;
+  position:relative;
+  z-index:1001;
+}
+.nav-toggle span{
+  position:absolute; left:0; right:0; height:2px;
+  background:var(--ink);
+  transition:transform .3s var(--ease), opacity .3s var(--ease);
+}
+.nav-toggle span:first-child{ top:0; }
+.nav-toggle span:last-child{ bottom:0; }
+.nav-toggle[aria-expanded="true"] span:first-child{ transform:translateY(10px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:last-child{ transform:translateY(-10px) rotate(-45deg); }
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:140px var(--pad) 80px;
+  position:relative;
+}
+
+.hero-coord{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.06em;
+  color:var(--accent);
+  margin-bottom:28px;
+}
+
+.hero-title{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(4.5rem, 16vw, 13rem);
+  line-height:0.85;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+}
+
+.hero-sub{
+  font-family:var(--font-mono);
+  font-size:clamp(0.85rem, 1.6vw, 1.1rem);
+  letter-spacing:0.3em;
+  color:var(--ink-soft);
+  margin-top:18px;
+}
+
+.hero-rule{
+  width:100%;
+  max-width:640px;
+  height:1px;
+  background:var(--line-strong);
+  margin:36px 0;
+}
+
+.hero-statement{
+  font-family:var(--font-body);
+  font-size:clamp(1.05rem, 1.6vw, 1.35rem);
+  max-width:620px;
+  color:var(--ink);
+  font-weight:400;
+}
+
+.hero-scroll{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-top:64px;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+.hero-scroll svg{ animation:bob 2s ease-in-out infinite; }
+@keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(5px);} }
+
+/* =========================================================
+   MARQUEE
+   ========================================================= */
+.marquee{
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+  padding:18px 0;
+  background:var(--ink);
+}
+.marquee-track{
+  display:flex;
+  gap:24px;
+  white-space:nowrap;
+  width:max-content;
+  animation:scroll-left 28s linear infinite;
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  letter-spacing:0.08em;
+  color:var(--paper);
+}
+.marquee-track span{ opacity:0.85; }
+@keyframes scroll-left{
+  from{ transform:translateX(0); }
+  to{ transform:translateX(-50%); }
+}
+
+/* =========================================================
+   SHARED SECTION HEADERS
+   ========================================================= */
+.section-head{
+  max-width:760px;
+  padding:120px var(--pad) 60px;
+  margin:0 auto;
+}
+.eyebrow{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.04em;
+  color:var(--accent);
+  margin-bottom:18px;
+}
+.section-head h2, .studio-text h2{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(2rem, 4vw, 3rem);
+  line-height:1.1;
+  letter-spacing:-0.01em;
+}
+.section-note{
+  margin-top:20px;
+  color:var(--ink-soft);
+  max-width:520px;
+  font-size:1rem;
+  line-height:1.6;
+}
+
+/* =========================================================
+   PROJECTS
+   ========================================================= */
+.projects{ padding-bottom:60px; }
+
+.project-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:1px;
+  background:var(--line-strong);
+  border-top:1px solid var(--line-strong);
+  border-bottom:1px solid var(--line-strong);
+  margin:0 var(--pad);
+}
+
+.project-card{
+  background:var(--paper-2);
+  padding:36px 32px 28px;
+  display:flex;
+  flex-direction:column;
+  min-height:380px;
+  transition:background .3s var(--ease);
+}
+.project-card:hover{ background:var(--white); }
+
+.project-visual{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  color:var(--ink-soft);
+  transition:color .3s var(--ease);
+}
+.project-card:hover .project-visual{ color:var(--accent); }
+
+.plan-sketch{ width:96px; height:96px; }
+
+.project-status{
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  letter-spacing:0.08em;
+}
+
+.project-meta{
+  border-top:1px solid var(--line);
+  padding-top:18px;
+  margin-top:18px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.project-num{
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  color:var(--accent);
+}
+.project-meta h3{
+  font-family:var(--font-display);
+  font-size:1.25rem;
+  font-weight:700;
+}
+.project-loc{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:var(--ink-soft);
+}
+
+.project-card--cta{
+  background:var(--ink);
+  color:var(--paper);
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+.project-card-cta-inner p{
+  font-family:var(--font-display);
+  font-size:1.5rem;
+  font-weight:700;
+  margin-bottom:18px;
+  line-height:1.2;
+}
+.project-card-cta-inner a{
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  letter-spacing:0.04em;
+  border-bottom:1px solid var(--accent);
+  color:var(--accent);
+  padding-bottom:4px;
+  transition:opacity .25s var(--ease);
+}
+.project-card-cta-inner a:hover{ opacity:0.7; }
+
+/* =========================================================
+   STUDIO
+   ========================================================= */
+.studio{ padding:60px var(--pad) 120px; }
+
+.studio-grid{
+  max-width:var(--container);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:80px;
+  align-items:start;
+}
+
+.studio-text p{
+  margin-top:20px;
+  color:var(--ink-soft);
+  max-width:560px;
+  font-size:1.02rem;
+  line-height:1.7;
+}
+
+.studio-stats{
+  display:flex;
+  flex-direction:column;
+  gap:32px;
+  border-left:1px solid var(--line-strong);
+  padding-left:40px;
+}
+.stat-num{
+  display:block;
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:2.4rem;
+  color:var(--accent);
+}
+.stat-label{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:var(--ink-soft);
+  letter-spacing:0.03em;
+}
+
+/* =========================================================
+   SERVICES
+   ========================================================= */
+.services{ padding-bottom:120px; }
+
+.services-list{
+  max-width:var(--container);
+  margin:0 auto;
+  padding:0 var(--pad);
+  border-top:1px solid var(--line-strong);
+}
+.service-row{
+  display:grid;
+  grid-template-columns:80px 280px 1fr;
+  gap:32px;
+  align-items:baseline;
+  padding:32px 0;
+  border-bottom:1px solid var(--line);
+  transition:padding-left .3s var(--ease);
+}
+.service-row:hover{ padding-left:16px; }
+.service-num{
+  font-family:var(--font-mono);
+  color:var(--accent);
+  font-size:0.85rem;
+}
+.service-row h3{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.4rem;
+}
+.service-row p{
+  color:var(--ink-soft);
+  font-size:0.98rem;
+  line-height:1.6;
+  max-width:480px;
+}
+
+/* =========================================================
+   CONTACT
+   ========================================================= */
+.contact{
+  background:var(--ink);
+  color:var(--paper);
+  padding:120px var(--pad);
+}
+.contact-inner{ max-width:var(--container); margin:0 auto; }
+.contact .eyebrow{ color:var(--accent); }
+.contact h2{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(2rem, 4.5vw, 3.4rem);
+  line-height:1.1;
+  margin-bottom:60px;
+}
+
+.contact-grid{
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:80px;
+}
+
+.field{ margin-bottom:24px; }
+.field label{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:rgba(237,234,226,0.6);
+  margin-bottom:8px;
+}
+.field input, .field textarea{
+  width:100%;
+  background:transparent;
+  border:none;
+  border-bottom:1px solid rgba(237,234,226,0.3);
+  padding:10px 0;
+  color:var(--paper);
+  resize:vertical;
+  transition:border-color .25s var(--ease);
+}
+.field input:focus, .field textarea:focus{
+  border-color:var(--accent);
+  outline:none;
+}
+
+.submit-btn{
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  padding:14px 32px;
+  border:1px solid var(--paper);
+  border-radius:999px;
+  color:var(--paper);
+  transition:background .25s var(--ease), color .25s var(--ease);
+}
+.submit-btn:hover{ background:var(--paper); color:var(--ink); }
+
+.form-note{
+  margin-top:16px;
+  font-family:var(--font-mono);
+  font-size:0.82rem;
+  color:var(--accent);
+  min-height:1.2em;
+}
+
+.contact-info{ display:flex; flex-direction:column; gap:32px; }
+.info-label{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:rgba(237,234,226,0.5);
+  margin-bottom:8px;
+}
+.info-block a, .info-block p{ font-size:1.05rem; }
+.social-links{ display:flex; gap:18px; }
+.social-links a{ border-bottom:1px solid rgba(237,234,226,0.4); padding-bottom:2px; }
+.social-links a:hover{ border-color:var(--accent); color:var(--accent); }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.site-footer{
+  background:var(--ink);
+  color:var(--paper);
+  padding:32px var(--pad) 40px;
+  border-top:1px solid rgba(237,234,226,0.15);
+}
+.footer-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+.footer-logo{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:1.1rem;
+}
+.back-to-top{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:rgba(237,234,226,0.7);
+  transition:color .25s var(--ease);
+}
+.back-to-top:hover{ color:var(--accent); }
+.footer-bottom{
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:rgba(237,234,226,0.5);
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width:980px){
+  .studio-grid{ grid-template-columns:1fr; gap:48px; }
+  .studio-stats{ flex-direction:row; border-left:none; border-top:1px solid var(--line-strong); padding-left:0; padding-top:32px; flex-wrap:wrap; gap:40px; }
+  .service-row{ grid-template-columns:50px 1fr; }
+  .service-row p{ grid-column:2; }
+  .contact-grid{ grid-template-columns:1fr; gap:56px; }
+}
+
+@media (max-width:760px){
+  .main-nav{
+    position:fixed; top:0; right:0; bottom:0;
+    width:min(78vw, 320px);
+    background:var(--ink);
+    flex-direction:column;
+    justify-content:center;
+    gap:28px;
+    padding:0 40px;
+    transform:translateX(100%);
+    transition:transform .4s var(--ease);
+    z-index:1000;
+  }
+  .main-nav.is-open{ transform:translateX(0); }
+  .main-nav a{ color:rgba(237,234,226,0.7); font-size:0.95rem; }
+  .main-nav a:hover{ color:var(--paper); }
+  .header-cta{ display:none; }
+  .nav-toggle{ display:block; }
+
+  .hero{ padding-top:120px; }
+  .hero-title{ font-size:clamp(3.5rem, 22vw, 7rem); }
+
+  .section-head{ padding:80px var(--pad) 40px; }
+  .project-grid{ margin:0 16px; }
+  .studio, .services{ padding-left:16px; padding-right:16px; }
+  .services-list{ padding:0 16px; }
+  .contact{ padding:80px 16px; }
+  .footer-bottom{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="top">
+  <a href="#top" class="logo">ADXA</a>
+
+  <nav class="main-nav" id="main-nav">
+    <a href="#projects" data-label="01">Projects</a>
+    <a href="#studio" data-label="02">Studio</a>
+    <a href="#services" data-label="03">Services</a>
+    <a href="#contact" data-label="04">Contact</a>
+  </nav>
+
+  <a href="#contact" class="header-cta">Fillo Projektin</a>
+
+  <button class="nav-toggle" id="nav-toggle" aria-label="Hap menynë" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-coord">41.3275°N, 19.8187°E — TIRANA, AL</div>
+    <h1 class="hero-title">
+      <span class="hero-title-line">ADXA</span>
+    </h1>
+    <p class="hero-sub">ARCHITECTURE STUDIO</p>
+    <div class="hero-rule"></div>
+    <p class="hero-statement">
+      Ndërtojmë hapësira që e shohin Tiranën jo si qytet që rritet,<br>
+      por si qytet që mësohet ridrejtuar.
+    </p>
+    <a href="#projects" class="hero-scroll">
+      <span>Shiko Projektet</span>
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="none"><path d="M7 1v17M1 12l6 6 6-6" stroke="currentColor" stroke-width="1.4"/></svg>
+    </a>
+  </section>
+
+  <!-- ============ MARQUEE STRIP ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>RESIDENCIAL</span><span>•</span><span>KOMERCIAL</span><span>•</span>
+      <span>PLANIFIKIM URBAN</span><span>•</span><span>INTERIOR</span><span>•</span>
+      <span>KONSULENCË</span><span>•</span>
+      <span>RESIDENCIAL</span><span>•</span><span>KOMERCIAL</span><span>•</span>
+      <span>PLANIFIKIM URBAN</span><span>•</span><span>INTERIOR</span><span>•</span>
+      <span>KONSULENCË</span><span>•</span>
+    </div>
+  </div>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="projects" id="projects">
+    <div class="section-head">
+      <span class="eyebrow">( Projects )</span>
+      <h2>Projekte në Zhvillim</h2>
+      <p class="section-note">Studio jonë po formëson portofolin e parë. Çdo projekt poshtë është aktualisht në fazë dizajni — detajet do publikohen pas miratimit me klientin.</p>
+    </div>
+
+    <div class="project-grid">
+
+      <article class="project-card">
+        <div class="project-visual">
+          <svg viewBox="0 0 200 200" class="plan-sketch">
+            <rect x="20" y="20" width="160" height="160" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="20" y1="100" x2="180" y2="100" stroke="currentColor" stroke-width="1"/>
+            <line x1="100" y1="20" x2="100" y2="180" stroke="currentColor" stroke-width="1"/>
+            <circle cx="100" cy="100" r="6" fill="currentColor"/>
+          </svg>
+          <span class="project-status">STATUS: NË DIZAJN</span>
+        </div>
+        <div class="project-meta">
+          <span class="project-num">01</span>
+          <h3>Vilë Private</h3>
+          <span class="project-loc">Tiranë, Surrel</span>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-visual">
+          <svg viewBox="0 0 200 200" class="plan-sketch">
+            <polygon points="100,20 180,180 20,180" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="60" y1="140" x2="140" y2="140" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <span class="project-status">STATUS: KONCEPT</span>
+        </div>
+        <div class="project-meta">
+          <span class="project-num">02</span>
+          <h3>Hapësirë Komerciale</h3>
+          <span class="project-loc">Tiranë, Bllok</span>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-visual">
+          <svg viewBox="0 0 200 200" class="plan-sketch">
+            <rect x="30" y="30" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="110" y="110" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="90" y1="90" x2="110" y2="110" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <span class="project-status">STATUS: NË DIZAJN</span>
+        </div>
+        <div class="project-meta">
+          <span class="project-num">03</span>
+          <h3>Rezidencë Shumëfamiljare</h3>
+          <span class="project-loc">Durrës</span>
+        </div>
+      </article>
+
+      <article class="project-card project-card--cta">
+        <div class="project-card-cta-inner">
+          <p>Ke një ide<br>për ndërtim?</p>
+          <a href="#contact">Na shkruaj →</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ STUDIO ============ -->
+  <section class="studio" id="studio">
+    <div class="studio-grid">
+      <div class="studio-text">
+        <span class="eyebrow">( Studio )</span>
+        <h2>Arkitektura fillon me pyetjen e duhur, jo me planin e gatshëm.</h2>
+        <p>
+          ADXA Architecture është themeluar mbi bindjen se çdo ndërtesë e mirë lind nga
+          dialogu — me vendin, me klimën, dhe me njeriun që do ta përdorë hapësirën çdo ditë.
+          Punojmë nga Tirana, por mendojmë çdo projekt si rast unik, jo si shabllon i përsëritur.
+        </p>
+        <p>
+          Ekipi ynë kombinon trajnim arkitekturor klasik me mjete digjitale moderne të
+          modelimit, duke siguruar që çdo vizatim teknik të jetë po aq i saktë sa është
+          i guximshëm koncepti.
+        </p>
+      </div>
+      <div class="studio-stats">
+        <div class="stat">
+          <span class="stat-num">2024</span>
+          <span class="stat-label">Themeluar</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">Dizajn i Personalizuar</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">AL</span>
+          <span class="stat-label">Bazuar në Tiranë</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="services" id="services">
+    <div class="section-head">
+      <span class="eyebrow">( Services )</span>
+      <h2>Çfarë Ofrojmë</h2>
+    </div>
+
+    <div class="services-list">
+      <div class="service-row">
+        <span class="service-num">01</span>
+        <h3>Dizajn Rezidencial</h3>
+        <p>Shtëpi private, vila dhe rezidenca shumëfamiljare — nga skica e parë te leja e ndërtimit.</p>
+      </div>
+      <div class="service-row">
+        <span class="service-num">02</span>
+        <h3>Hapësira Komerciale</h3>
+        <p>Zyra, dyqane dhe hapësira publike që balancojnë funksionin me identitetin e markës.</p>
+      </div>
+      <div class="service-row">
+        <span class="service-num">03</span>
+        <h3>Planifikim Urban</h3>
+        <p>Studime fizibiliteti dhe masterplane për parcela dhe zhvillime me shkallë më të madhe.</p>
+      </div>
+      <div class="service-row">
+        <span class="service-num">04</span>
+        <h3>Interior &amp; Detaje</h3>
+        <p>Vazhdimësi e gjuhës arkitekturore brenda hapësirës — materiale, dritë, dhe mobilim i integruar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <div class="contact-inner">
+      <span class="eyebrow">( Contact )</span>
+      <h2>Le të flasim<br>për projektin tënd.</h2>
+
+      <div class="contact-grid">
+        <form class="contact-form" id="contact-form">
+          <div class="field">
+            <label for="name">Emri</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="field">
+            <label for="message">Tregona për projektin</label>
+            <textarea id="message" name="message" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Dërgo Mesazhin</button>
+          <p class="form-note" id="form-note"></p>
+        </form>
+
+        <div class="contact-info">
+          <div class="info-block">
+            <span class="info-label">Email</span>
+            <a href="mailto:info@adxaarchitecture.com">info@adxaarchitecture.com</a>
+          </div>
+          <div class="info-block">
+            <span class="info-label">Lokacioni</span>
+            <p>Tiranë, Shqipëri</p>
+          </div>
+          <div class="info-block">
+            <span class="info-label">Social</span>
+            <div class="social-links">
+              <a href="#" target="_blank" rel="noopener">Instagram</a>
+              <a href="#" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <span class="footer-logo">ADXA</span>
+    <a href="#top" class="back-to-top">Kthehu Lart ↑</a>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> ADXA Architecture. Të gjitha të drejtat e ruajtura.</span>
+    <span>Tiranë, Shqipëri</span>
+  </div>
+</footer>
+
+<script>// ADXA Architecture — site interactions
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Year in footer
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // Mobile nav toggle
+  const navToggle = document.getElementById('nav-toggle');
+  const mainNav = document.getElementById('main-nav');
+
+  if (navToggle && mainNav) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    // Close menu after clicking a link
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // Contact form — placeholder handling.
+  // NOTE: this does not actually send email yet. To make it functional,
+  // connect it to a form backend such as Formspree, Resend, or a simple
+  // serverless function, then replace the code in this handler.
+  const form = document.getElementById('contact-form');
+  const note = document.getElementById('form-note');
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      note.textContent = 'Faleminderit! Ky është një formular demo — lidhe me Formspree ose email për ta aktivizuar plotësisht.';
+      form.reset();
+    });
+  }
+
+  // Scroll-reveal for project cards and service rows
+  const revealTargets = document.querySelectorAll('.project-card, .service-row, .studio-text, .studio-stats');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  revealTargets.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .6s cubic-bezier(.16,.84,.44,1), transform .6s cubic-bezier(.16,.84,.44,1)';
+    observer.observe(el);
+  });
+
+});
+</script>
+</body>
+</html>
